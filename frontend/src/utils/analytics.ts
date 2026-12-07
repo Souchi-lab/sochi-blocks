@@ -2,8 +2,8 @@
  * analytics.ts — GA4 イベント計測ユーティリティ
  *
  * 使い方:
- *   1. App.tsx の初期化時に initAnalytics(GA4_ID) を一度だけ呼ぶ
- *   2. 各コンポーネントから trackXxx() を呼ぶ
+ *   docs/analytics-config.js が設定済みの場合のみ gtag を準備する。
+ *   各コンポーネントから trackXxx() を呼ぶ。
  *
  * イベント追加方法:
  *   1. この末尾に trackXxx 関数を追加する（既存パターンをコピー）
@@ -14,8 +14,7 @@
 
 declare global {
   interface Window {
-    dataLayer: unknown[];
-    gtag: (...args: unknown[]) => void;
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
@@ -26,29 +25,6 @@ export function getDifficulty(pieceCount: number): string {
   if (pieceCount <= 4) return 'Medium';
   if (pieceCount <= 6) return 'Hard';
   return 'Hardest';
-}
-
-// ── GA4 初期化 ────────────────────────────────────────────────────
-/**
- * GA4 を動的に初期化する。App.tsx の最初の useEffect で一度だけ呼ぶ。
- * 測定IDは frontend/src/constants/siteConfig.ts の GA4_ID を変更すること。
- */
-export function initAnalytics(measurementId: string): void {
-  if (!measurementId || measurementId === 'G-XXXXXXXXXX') return;
-  if (typeof window === 'undefined') return;
-
-  // gtag.js スクリプトを動的に挿入
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-  document.head.appendChild(script);
-
-  window.dataLayer = window.dataLayer ?? [];
-  window.gtag = function (...args: unknown[]) {
-    window.dataLayer.push(args);
-  };
-  window.gtag('js', new Date());
-  window.gtag('config', measurementId);
 }
 
 // ── 基底送信関数 ──────────────────────────────────────────────────

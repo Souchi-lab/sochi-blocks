@@ -14,13 +14,11 @@ import type { Vec3 } from './utils/rotations';
 import { SNSOverlay } from './components/SNSOverlay';
 import { TutorialVideoOverlay } from './components/TutorialVideoOverlay';
 import {
-  initAnalytics,
   getDifficulty,
   trackPuzzleOpen,
   trackPuzzleStart,
   trackPuzzleComplete,
 } from './utils/analytics';
-import { GA4_ID } from './constants/siteConfig';
 import { getShareLanguage } from './utils/share';
 import './App.css';
 
@@ -178,10 +176,6 @@ function App() {
     }
     meta.setAttribute('content', description);
   }, [id, lang, stableRemovedPieces.length]);
-
-  useEffect(() => {
-    initAnalytics(GA4_ID);
-  }, []);
 
   useEffect(() => {
     startTrackedRef.current = false;

@@ -3,7 +3,19 @@ import react from '@vitejs/plugin-react'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'sochi-shared-analytics',
+      apply: 'build',
+      // Both published pages read the same runtime setting in docs/.
+      transformIndexHtml: () => [{
+        tag: 'script',
+        attrs: { src: './analytics-config.js' },
+        injectTo: 'head',
+      }],
+    },
+  ],
   base: './',
   build: {
     outDir: '../docs',

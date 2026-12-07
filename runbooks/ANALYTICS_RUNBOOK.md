@@ -2,25 +2,18 @@
 
 ## 1. 測定IDの設定方法
 
-**変更が必要な箇所は2つ（同じIDを設定する）:**
+ランディングページと Viewer の共通設定は `docs/analytics-config.js` の
+`measurementId` だけです。初期値の空文字のままでは、どちらの画面も Google に
+通信せず、計測イベントは送信されません。
 
-### A. Viewer アプリ（React）
-```
-frontend/src/constants/siteConfig.ts
-```
-```typescript
-export const GA4_ID = 'G-XXXXXXXXXX'; // ← 実際のIDに差し替える
-```
-差し替え後に **ビルドが必要**:
-```bash
-npm run build --prefix frontend
-```
+測定IDの提供と計測開始の承認後に、ここだけ実際の測定IDへ変更して
+GitHub Pages に反映してください。設定値を変えるだけなら Viewer の再ビルドは不要です。
+初回導入時や Viewer 本体を変えた場合は `npm run build --prefix frontend` で
+`docs/viewer.html` を生成します。
 
-### B. ランディングページ（静的HTML）
-```
-docs/index.html
-```
-`G-XXXXXXXXXX` を2箇所（script src と gtag config）に書かれているので両方差し替える。ビルド不要、そのまま GitHub Pages に反映される。
+クリア画面の共有操作の計測はこの変更に含めません。
+計測を有効化する段階で `share_click` と `destination`（native / x / line / copy）
+を追加して DebugView で確認します。
 
 ---
 
@@ -146,7 +139,7 @@ export function trackXxx(params: {
 
 ## 7. 開発時の動作確認
 
-`npm run dev --prefix frontend` で起動した場合、gtag は実際には送信されない（`GA4_ID` が `G-XXXXXXXXXX` のまま）。
+`npm run dev --prefix frontend` で起動した場合、gtag は実際には送信されない（Vite 開発版には共通の GA4 ブートストラップを読み込ませないため）。
 
 代わりに、ブラウザのコンソールに以下のデバッグ出力が表示される:
 
