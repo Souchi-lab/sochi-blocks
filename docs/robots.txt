@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://souchi-lab.github.io/sochi-blocks/sitemap.xml

@@ -1,9 +1,22 @@
 <!doctype html>
-<html lang="en" data-lang="ja">
+<html lang="ja" data-lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SoChi BLOCKS — 3D Pentomino Puzzle</title>
+  <link rel="canonical" href="https://souchi-lab.github.io/sochi-blocks/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "SoChi BLOCKS",
+    "url": "https://souchi-lab.github.io/sochi-blocks/",
+    "description": "空いた空間にピースをはめて遊ぶ、ブラウザー用の 3D ペントミノパズル。",
+    "genre": "Puzzle",
+    "gamePlatform": "Web browser",
+    "inLanguage": ["ja", "en"]
+  }
+  </script>
 
   <!-- ── OGP / SNS メタタグ ── -->
   <meta name="description" content="ペントミノを使った 3D パズル。空いた空間にピースをはめて、空間認識力と論理的思考力を鍛えよう。" />
@@ -883,6 +896,7 @@
 
     function applyLang(lang) {
       document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.lang = lang;
       const btn = document.getElementById('lang-btn');
       if (btn) btn.textContent = lang === 'ja' ? 'EN' : 'JP';
     }
