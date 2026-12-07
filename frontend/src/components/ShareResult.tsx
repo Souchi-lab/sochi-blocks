@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { getShareDetails, type ShareLanguage } from '../utils/share';
 
 type Props = {
+  puzzleId: string;
   clearTimeMs: number;
   lang: ShareLanguage;
 };
@@ -19,13 +20,13 @@ const messages = {
   },
 };
 
-export function ShareResult({ clearTimeMs, lang }: Props) {
+export function ShareResult({ puzzleId, clearTimeMs, lang }: Props) {
   const [clearedOn] = useState(() => new Date());
   const [showOptions, setShowOptions] = useState(false);
   const [status, setStatus] = useState<'idle' | 'copied' | 'shared' | 'manual'>('idle');
   const optionsId = useId();
   const labels = messages[lang];
-  const { data, preview, xUrl, lineUrl } = getShareDetails(clearTimeMs, lang, clearedOn);
+  const { data, preview, xUrl, lineUrl } = getShareDetails(puzzleId, clearTimeMs, lang, clearedOn);
 
   const handleShare = async () => {
     setStatus('idle');

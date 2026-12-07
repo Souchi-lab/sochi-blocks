@@ -8,9 +8,20 @@ export function getShareLanguage(param: string | null, saved: string | null, bro
   return browserLanguage.toLowerCase().startsWith('ja') ? 'ja' : 'en';
 }
 
-export function getShareDetails(clearTimeMs: number, lang: ShareLanguage, clearedOn: Date) {
+function dailyPuzzleDate(puzzleId: string): string | null {
+  const match = /^(\d{4})(\d{2})(\d{2})_/.exec(puzzleId);
+  if (!match) return null;
+  const [, year, month, day] = match;
+  const check = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  if (check.getUTCFullYear() !== Number(year) || check.getUTCMonth() + 1 !== Number(month) || check.getUTCDate() !== Number(day)) {
+    return null;
+  }
+  return [year, month, day].join('/');
+}
+
+export function getShareDetails(puzzleId: string, clearTimeMs: number, lang: ShareLanguage, clearedOn: Date) {
   const pad = (n: number) => String(n).padStart(2, '0');
-  const date = [clearedOn.getFullYear(), pad(clearedOn.getMonth() + 1), pad(clearedOn.getDate())].join('/');
+  const date = dailyPuzzleDate(puzzleId) ?? [clearedOn.getFullYear(), pad(clearedOn.getMonth() + 1), pad(clearedOn.getDate())].join('/');
   const seconds = Math.floor(Math.max(0, clearTimeMs) / 1000);
   const elapsed = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
   const result = SITE_NAME + ' ' + date + (lang === 'ja' ? ' クリア！' : ' cleared!') + ' ⏱ ' + elapsed;

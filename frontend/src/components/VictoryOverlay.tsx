@@ -51,7 +51,7 @@ export function VictoryOverlay({
             : `Mistakes: ${mistakeCount}`}
         </div>
 
-        <ShareResult clearTimeMs={clearTimeMs} lang={lang} />
+        <ShareResult puzzleId={puzzleId} clearTimeMs={clearTimeMs} lang={lang} />
 
         <div className="victory-actions">
           <button className="victory-restart" onClick={onRestart}>
