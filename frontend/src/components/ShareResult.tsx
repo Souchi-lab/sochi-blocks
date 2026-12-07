@@ -1,123 +1,87 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { getShareDetails, type ShareLanguage } from '../utils/share';
 
 type Props = {
-  puzzleId: string;
-  removedPieces: string[];
-  mistakeCount: number;
   clearTimeMs: number;
+  lang: ShareLanguage;
 };
 
-// ピースID → 絵文字 (カラースクエア近似)
-const PIECE_EMOJI: Record<string, string> = {
-  F: '⬜', I: '🟦', L: '🟧', P: '🟥',
-  N: '🟪', T: '🟩', U: '🟨', V: '🩵',
-  W: '💚', X: '🔴', Y: '🟫', Z: '🔵',
+const messages = {
+  ja: {
+    share: 'クリア結果をシェア', x: 'Xでシェア', line: 'LINEでシェア', copy: 'URLをコピー',
+    copied: 'URLをコピーしました', shared: '共有メニューを開きました',
+    manual: '自動コピーできませんでした。下のURLを選択してコピーしてください。',
+  },
+  en: {
+    share: 'Share clear result', x: 'Share on X', line: 'Share on LINE', copy: 'Copy URL',
+    copied: 'URL copied', shared: 'Share menu opened',
+    manual: 'Automatic copy failed. Select and copy the URL below.',
+  },
 };
 
-function getDifficulty(n: number): string {
-  const stars = Math.max(1, Math.min(5, n));
-  return '★'.repeat(stars) + '☆'.repeat(5 - stars);
-}
+export function ShareResult({ clearTimeMs, lang }: Props) {
+  const [clearedOn] = useState(() => new Date());
+  const [showOptions, setShowOptions] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'shared' | 'manual'>('idle');
+  const optionsId = useId();
+  const labels = messages[lang];
+  const { data, preview, xUrl, lineUrl } = getShareDetails(clearTimeMs, lang, clearedOn);
 
-function formatTime(ms: number): string {
-  const totalSec = Math.floor(ms / 1000);
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
-  return m > 0 ? `${m}:${s.toString().padStart(2, '0')}` : `${totalSec}秒`;
-}
-
-function buildShareText(
-  puzzleId: string,
-  removedPieces: string[],
-  mistakeCount: number,
-  clearTimeMs: number,
-): string {
-  const difficulty = getDifficulty(removedPieces.length);
-  const emojis = removedPieces.map((p) => PIECE_EMOJI[p] ?? '🧩').join('');
-  const mistakeLine = mistakeCount === 0 ? 'ノーミス！' : `ミス ${mistakeCount}回`;
-  const timeLine = clearTimeMs > 0
-    ? `⏱ ${formatTime(clearTimeMs)}  ${mistakeLine}`
-    : mistakeLine;
-  const url = `https://souchi-lab.github.io/sochi-blocks/viewer.html?puzzle_id=${puzzleId}`;
-
-  return [
-    `🧩 SoChi BLOCKS #${puzzleId}`,
-    `難易度 ${difficulty}`,
-    emojis,
-    timeLine,
-    '',
-    `今日のパズルに挑戦→ ${url}`,
-  ].join('\n');
-}
-
-export function ShareResult({ puzzleId, removedPieces, mistakeCount, clearTimeMs }: Props) {
-  const [copied, setCopied] = useState(false);
-  const [shareStatus, setShareStatus] = useState<'none' | 'shared' | 'copied'>('none');
-
-  const shareText = buildShareText(puzzleId, removedPieces, mistakeCount, clearTimeMs);
-  const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
-  const viewerUrl = `https://souchi-lab.github.io/sochi-blocks/viewer.html?puzzle_id=${puzzleId}`;
+  const handleShare = async () => {
+    setStatus('idle');
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(data);
+        setStatus('shared');
+        return;
+      } catch (error) {
+        // Closing the native sheet is an explicit choice, not a failure.
+        if (typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError') return;
+      }
+    }
+    setShowOptions(true);
+  };
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(shareText);
-      setCopied(true);
-      setShareStatus('copied');
-      setTimeout(() => {
-        setCopied(false);
-        setShareStatus('none');
-      }, 2000);
+      await navigator.clipboard.writeText(data.url);
+      setStatus('copied');
     } catch {
-      // clipboard API が使えない場合
-    }
-  };
-
-  const handleX = () => {
-    window.open(twitterUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  const handleInstagram = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: `SoChi BLOCKS #${puzzleId}`,
-          text: shareText,
-          url: viewerUrl,
-        });
-        setShareStatus('shared');
-        setTimeout(() => setShareStatus('none'), 2000);
-      } catch (err) {
-        // ユーザーキャンセル以外の場合にコピーへフォールバック
-        if ((err as Error).name !== 'AbortError') {
-          await handleCopy();
-        }
-      }
-    } else {
-      // Web Share API 非対応環境ではコピー
-      await handleCopy();
+      setStatus('manual');
     }
   };
 
   return (
-    <div className="share-result">
-      <div className="share-text-preview">{shareText}</div>
-      <div className="share-buttons">
-        <button className="share-btn share-btn--x" onClick={handleX}>
-          𝕏 でシェア
-        </button>
-        <button className="share-btn share-btn--instagram" onClick={handleInstagram}>
-          {shareStatus === 'copied' ? '📋 コピーしました' : '📸 シェア'}
-        </button>
-        <button
-          className={`share-btn share-btn--copy${copied ? ' share-btn--copied' : ''}`}
-          onClick={handleCopy}
-        >
-          {copied ? '✓ コピー済み' : '📋 コピー'}
-        </button>
+    <section className="share-result" aria-label={labels.share}>
+      <button
+        type="button"
+        className="share-btn share-btn--primary"
+        aria-expanded={showOptions}
+        aria-controls={optionsId}
+        onClick={handleShare}
+      >
+        {labels.share}
+      </button>
+      <div className="share-options" id={optionsId} hidden={!showOptions}>
+        <div className="share-text-preview">{preview}</div>
+        <div className="share-buttons">
+          <a className="share-btn share-btn--x" href={xUrl} target="_blank" rel="noopener noreferrer">{labels.x}</a>
+          <a className="share-btn share-btn--line" href={lineUrl} target="_blank" rel="noopener noreferrer">{labels.line}</a>
+          <button type="button" className="share-btn share-btn--copy" onClick={handleCopy}>{labels.copy}</button>
+        </div>
+        {status === 'manual' && (
+          <input
+            className="share-manual-url"
+            aria-label={labels.copy}
+            value={data.url}
+            readOnly
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        )}
       </div>
-      {shareStatus === 'copied' && (
-        <div className="share-hint">※お使いの環境ではクリップボードにコピーされました</div>
-      )}
-    </div>
+      <div className="share-hint" role="status">
+        {status === 'idle' ? '' : labels[status]}
+      </div>
+    </section>
   );
 }

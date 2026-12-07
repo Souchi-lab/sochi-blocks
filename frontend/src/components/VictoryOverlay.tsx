@@ -1,4 +1,5 @@
 ﻿import { ShareResult } from './ShareResult';
+import type { ShareLanguage } from '../utils/share';
 import { trackNextPuzzle, getDifficulty } from '../utils/analytics';
 
 function formatTime(ms: number): string {
@@ -12,6 +13,7 @@ type Props = {
   puzzleId: string;
   removedPieces: string[];
   clearTimeMs: number;
+  lang: ShareLanguage;
   nextPuzzleId?: string | null;
   onRestart: () => void;
   onViewSolution: () => void;
@@ -22,6 +24,7 @@ export function VictoryOverlay({
   puzzleId,
   removedPieces,
   clearTimeMs,
+  lang,
   nextPuzzleId,
   onRestart,
   onViewSolution,
@@ -48,12 +51,7 @@ export function VictoryOverlay({
             : `Mistakes: ${mistakeCount}`}
         </div>
 
-        <ShareResult
-          puzzleId={puzzleId}
-          removedPieces={removedPieces}
-          mistakeCount={mistakeCount}
-          clearTimeMs={clearTimeMs}
-        />
+        <ShareResult clearTimeMs={clearTimeMs} lang={lang} />
 
         <div className="victory-actions">
           <button className="victory-restart" onClick={onRestart}>
@@ -68,7 +66,7 @@ export function VictoryOverlay({
         {nextPuzzleId && (
           <a
             className="victory-next-link"
-            href={`./viewer.html?puzzle_id=${nextPuzzleId}`}
+            href={`./viewer.html?puzzle_id=${nextPuzzleId}&lang=${lang}`}
             onClick={() => trackNextPuzzle({
               fromPuzzleId: puzzleId,
               toPuzzleId: nextPuzzleId,

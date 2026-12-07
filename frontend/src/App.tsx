@@ -21,6 +21,7 @@ import {
   trackPuzzleComplete,
 } from './utils/analytics';
 import { GA4_ID } from './constants/siteConfig';
+import { getShareLanguage } from './utils/share';
 import './App.css';
 
 type CaptureAngle = 'x' | 'y' | null;
@@ -40,7 +41,9 @@ function getParams() {
   const snsVideoMode = (params.get('video_mode') as 'full_play' | 'teaser' | 'tutorial' | 'assembly') ?? 'full_play';
   const angle = (params.get('angle') as CaptureAngle) ?? null;
   const initialDelayMs = autoplay ? (parseInt(params.get('delay') ?? '0', 10) || 0) : 0;
-  const lang = params.get('lang') ?? 'ja';
+  let savedLanguage: string | null = null;
+  try { savedLanguage = localStorage.getItem('sochi_lang'); } catch { /* Storage may be disabled. */ }
+  const lang = getShareLanguage(params.get('lang'), savedLanguage, navigator.language);
 
   let puzzleFile: string;
   if (id) {
@@ -469,6 +472,7 @@ function App() {
                 removedPieces={stableRemovedPieces}
                 clearTimeMs={clearTimeMs}
                 nextPuzzleId={nextPuzzleId}
+                lang={lang}
                 onRestart={handleRestart}
                 onViewSolution={() => setShowAnswer(true)}
               />
