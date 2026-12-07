@@ -311,7 +311,7 @@ function App() {
     initialDelayMs,
   });
 
-  // ── Analytics: puzzle_start — 最初のピース選択時に一度だけ送信 ──
+  // ── Analytics: game_start — 最初のピース選択時に一度だけ送信 ──
   const handleSelectPiece = useCallback((piece: string) => {
     if (!startTrackedRef.current && isGameMode) {
       startTrackedRef.current = true;

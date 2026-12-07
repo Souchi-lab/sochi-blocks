@@ -77,7 +77,7 @@ export function trackPuzzleStart(params: {
   pieceCount: number;
   sourcePage?: string;
 }): void {
-  trackEvent('puzzle_start', {
+  trackEvent('game_start', {
     puzzle_id: params.puzzleId,
     difficulty: params.difficulty,
     piece_count: params.pieceCount,
@@ -87,7 +87,7 @@ export function trackPuzzleStart(params: {
 
 /**
  * パズルクリア時。
- * clear_seconds は puzzle_start（最初のピース選択）からの経過秒数。
+ * clear_seconds は game_start（最初のピース選択）からの経過秒数。
  */
 export function trackPuzzleComplete(params: {
   puzzleId: string;
@@ -96,7 +96,7 @@ export function trackPuzzleComplete(params: {
   clearSeconds: number;
   sourcePage?: string;
 }): void {
-  trackEvent('puzzle_complete', {
+  trackEvent('puzzle_clear', {
     puzzle_id: params.puzzleId,
     difficulty: params.difficulty,
     piece_count: params.pieceCount,
@@ -139,4 +139,10 @@ export function trackNextPuzzle(params: {
     difficulty: params.difficulty,
     source_page: params.sourcePage ?? (typeof location !== 'undefined' ? location.pathname : ''),
   });
+}
+
+
+/** User selected a share destination. Does not imply a post was published. */
+export function trackShareClick(destination: 'native' | 'x' | 'line' | 'copy'): void {
+  trackEvent('share_click', { destination });
 }

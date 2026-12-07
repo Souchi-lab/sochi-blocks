@@ -3,17 +3,17 @@
 ## 1. 測定IDの設定方法
 
 ランディングページと Viewer の共通設定は `docs/analytics-config.js` の
-`measurementId` だけです。初期値の空文字のままでは、どちらの画面も Google に
-通信せず、計測イベントは送信されません。
+`measurementId` だけです。未設定または停止するときは空文字にします。
+空文字の場合、どちらの画面も Google に通信せず、計測イベントは送信されません。
 
 測定IDの提供と計測開始の承認後に、ここだけ実際の測定IDへ変更して
 GitHub Pages に反映してください。設定値を変えるだけなら Viewer の再ビルドは不要です。
 初回導入時や Viewer 本体を変えた場合は `npm run build --prefix frontend` で
 `docs/viewer.html` を生成します。
 
-クリア画面の共有操作の計測はこの変更に含めません。
-計測を有効化する段階で `share_click` と `destination`（native / x / line / copy）
-を追加して DebugView で確認します。
+クリア画面の共有先クリックを `share_click` として記録します。SNSへの公開成功は意味しません。
+広告パーソナライズと Google シグナルは無効。ローカル、別ホスト、SNS自動再生は対象外。
+初回の公開前に Web データストリームの対象 URL と計測開始の承認を確認してください。
 
 ---
 
@@ -22,8 +22,9 @@ GitHub Pages に反映してください。設定値を変えるだけなら Vie
 | イベント名 | 発火条件 | 送信パラメータ | 実装箇所 |
 |-----------|---------|--------------|---------|
 | `puzzle_open` | パズルデータ読み込み完了時 | puzzle_id, difficulty, piece_count, source_page | `App.tsx` useEffect |
-| `puzzle_start` | 最初のピース選択時（1回のみ） | puzzle_id, difficulty, piece_count, source_page | `App.tsx` handleSelectPiece |
-| `puzzle_complete` | 全ピース配置完了時 | puzzle_id, difficulty, piece_count, clear_seconds, source_page | `App.tsx` useEffect |
+| `game_start` | 最初のピース選択時（1回のみ） | puzzle_id, difficulty, piece_count, source_page | `App.tsx` handleSelectPiece |
+| `puzzle_clear` | 全ピース配置完了時 | puzzle_id, difficulty, piece_count, clear_seconds, source_page | `App.tsx` useEffect |
+| `share_click` | 共有先の選択 | destination (native / x / line / copy) | `ShareResult.tsx` |
 | `difficulty_select` | パズルカードをクリックした時 | difficulty, puzzle_id, source_page | `docs/index.html` (event delegation) |
 | `tutorial_start` | チュートリアルモーダル表示時 | source_page | `TutorialOverlay.tsx` useEffect |
 | `next_puzzle` | 「Next Puzzle →」ボタン押下時 | from_puzzle_id, to_puzzle_id, difficulty, source_page | `VictoryOverlay.tsx` onClick |
@@ -35,7 +36,7 @@ GitHub Pages に反映してください。設定値を変えるだけなら Vie
 | `puzzle_id` | パズルID（例: `20260312_004`）|
 | `difficulty` | `Easy` / `Medium` / `Hard` / `Hardest` |
 | `piece_count` | 除去ピース数（2 / 4 / 6 / 8）|
-| `clear_seconds` | puzzle_start から puzzle_complete までの秒数 |
+| `clear_seconds` | game_start から puzzle_clear までの秒数 |
 | `source_page` | `location.pathname` の値 |
 
 ---
@@ -58,10 +59,13 @@ viewer.html でパズルが読み込まれる
   → puzzle_open イベントが入ること
 
 ピースを選択する
-  → puzzle_start イベントが入ること（一度だけ）
+  → game_start イベントが入ること（一度だけ）
 
 全ピースを配置してクリア
-  → puzzle_complete イベントが入ること（clear_seconds パラメータ確認）
+  → puzzle_clear イベントが入ること（clear_seconds パラメータ確認）
+
+クリア画面で「URLをコピー」
+  → share_click が入り、destination が copy であること
 
 「ヘルプ」ボタンからチュートリアルを開く
   → tutorial_start イベントが入ること
@@ -98,11 +102,11 @@ https://souchi-lab.github.io/sochi-blocks/?utm_source=tiktok&utm_medium=video&ut
 
 以下の観点で GA4 のファネル・探索レポートを活用する:
 
-### puzzle_open → puzzle_start の変換率
+### puzzle_open → game_start の変換率
 「開いたがゲームを始めていない」ユーザーを特定。
 改善仮説: チュートリアルが多すぎる、UI が分かりにくい、など。
 
-### puzzle_start → puzzle_complete の変換率（難易度別）
+### game_start → puzzle_clear の変換率（難易度別）
 難易度ごとのクリア率。Easy でも低い場合はルールが伝わっていない可能性。
 
 ### clear_seconds の分布
@@ -145,7 +149,7 @@ export function trackXxx(params: {
 
 ```
 [analytics] puzzle_open { puzzle_id: '20260312_004', difficulty: 'Easy', ... }
-[analytics] puzzle_start { puzzle_id: '20260312_004', ... }
+[analytics] game_start { puzzle_id: '20260312_004', ... }
 ```
 
 本番 ID を設定してビルドした場合でも、広告ブロッカーが有効な場合は送信されないが、ゲームの動作には影響しない。

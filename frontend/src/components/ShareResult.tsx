@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { trackShareClick } from '../utils/analytics';
 import { getShareDetails, type ShareLanguage } from '../utils/share';
 
 type Props = {
@@ -31,6 +32,7 @@ export function ShareResult({ puzzleId, clearTimeMs, lang }: Props) {
   const handleShare = async () => {
     setStatus('idle');
     if (typeof navigator.share === 'function') {
+      trackShareClick('native');
       try {
         await navigator.share(data);
         setStatus('shared');
@@ -44,6 +46,7 @@ export function ShareResult({ puzzleId, clearTimeMs, lang }: Props) {
   };
 
   const handleCopy = async () => {
+    trackShareClick('copy');
     try {
       await navigator.clipboard.writeText(data.url);
       setStatus('copied');
@@ -66,8 +69,8 @@ export function ShareResult({ puzzleId, clearTimeMs, lang }: Props) {
       <div className="share-options" id={optionsId} hidden={!showOptions}>
         <div className="share-text-preview">{preview}</div>
         <div className="share-buttons">
-          <a className="share-btn share-btn--x" href={xUrl} target="_blank" rel="noopener noreferrer">{labels.x}</a>
-          <a className="share-btn share-btn--line" href={lineUrl} target="_blank" rel="noopener noreferrer">{labels.line}</a>
+          <a className="share-btn share-btn--x" href={xUrl} onClick={() => trackShareClick('x')} target="_blank" rel="noopener noreferrer">{labels.x}</a>
+          <a className="share-btn share-btn--line" href={lineUrl} onClick={() => trackShareClick('line')} target="_blank" rel="noopener noreferrer">{labels.line}</a>
           <button type="button" className="share-btn share-btn--copy" onClick={handleCopy}>{labels.copy}</button>
         </div>
         {status === 'manual' && (
