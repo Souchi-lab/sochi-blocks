@@ -1,18 +1,14 @@
 # SoChi BLOCKS
 
-> **昔ムズかったパズル、いまなら親子で解ける！！**  
-> *SoChi BLOCKS* は、**実物ピース × 3D インタラクティブゲーム × PDF 教材 × SNS 自動配信** を組み合わせて、子どもの "立体脳" とワクワクを同時に育てる STEM ブロック教材です。
+[▶ 今すぐ遊ぶ / Play now](https://souchi-lab.github.io/sochi-blocks/)
 
-![SoChi BLOCKS Logo](docs/images/logo_placeholder.png)
+ピースの向きを変えながら空いた空間を埋める、ブラウザーで遊べる 3D ペントミノパズルです。
 
----
+Rotate and fit the pieces to fill the space in this browser-based 3D pentomino puzzle.
 
-## 📸 Screenshots
+![SoChi BLOCKS の操作デモ：ピースを回転して配置する](docs/how_to_play.webp)
 
-| 3D Viewer (インタラクティブ)                        | PDF 教材サンプル                          | 実物ブロック写真                              |
-| -------------------------------------------- | ------------------------------------ | --------------------------------------- |
-| ![3D View](docs/images/webviewer_sample.gif) | ![PDF1](docs/images/cube_sample_1.jpg) | ![Photo](docs/images/cube_sample_2.jpg) |
-|                                              | ![PDF2](docs/images/cube_sample_3.jpg) |                                         |
+[遊び方 / How to play](https://souchi-lab.github.io/sochi-blocks/how-to-play.html) · [過去のパズル / Puzzle archive](https://souchi-lab.github.io/sochi-blocks/archive.html)
 
 ---
 
